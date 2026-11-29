@@ -22,7 +22,7 @@
     "verify": "npm run lint && npm run typecheck && npm run build && npm run check:dist && npm run check:links && npm run check:html && npm run check:deploy && npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.8",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
