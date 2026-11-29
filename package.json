@@ -26,7 +26,7 @@
     "@biomejs/biome": "2.6.8",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
-    "html-validate": "11.21.1",
+    "html-validate": "11.22.1",
     "typescript": "7.0.2",
     "vitest": "5.1.1",
     "wrangler": "4.166.0"
