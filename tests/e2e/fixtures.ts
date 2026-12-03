@@ -33,6 +33,9 @@ export const HOME_PATHS = Object.values(HOME.paths);
 // production app; the preview deploy builds, and its specs run, with the local app.
 export const APP_URLS = { production: "https://app.loquein.com", preview: "http://localhost:5173" };
 export const EXPECTED_APP_URL = process.env.APP_URL || APP_URLS.production;
+// The build target follows APP_URL: the production app = production (indexable), the local app = preview (noindex).
+export const EXPECTED_TARGET: "preview" | "production" =
+  EXPECTED_APP_URL === APP_URLS.production ? "production" : "preview";
 export const NOT_FOUND_PATH = "/this-page-does-not-exist/";
 
 // Cloudflare Access service token for the preview host. Added only to requests for the site's own origin,

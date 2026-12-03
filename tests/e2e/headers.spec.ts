@@ -1,7 +1,15 @@
 // Exact security header set on every route type (step0 d, i "Headers").
 import { type APIRequestContext, type APIResponse, request as pwRequest } from "@playwright/test";
-import { CACHE, COMMON, CSP, FORBIDDEN } from "./expected-headers";
-import { ALLOWED_COOKIES, accessHeaders, expectNoProblems, HOME_PATHS, NOT_FOUND_PATH, test } from "./fixtures";
+import { CACHE, CSP, commonFor, FORBIDDEN } from "./expected-headers";
+import {
+  ALLOWED_COOKIES,
+  accessHeaders,
+  EXPECTED_TARGET,
+  expectNoProblems,
+  HOME_PATHS,
+  NOT_FOUND_PATH,
+  test,
+} from "./fixtures";
 
 interface Case {
   name: string;
@@ -208,7 +216,9 @@ function problemsFor(c: Case, res: APIResponse): string[] {
     else if (got[0] !== expected) out.push(`${name}: "${got[0]}" != expected "${expected}"`);
   };
   if (res.status() !== c.status) out.push(`status ${res.status()} != expected ${c.status}`);
-  for (const [name, value] of Object.entries(COMMON)) expectOne(name, value);
+  for (const [name, value] of Object.entries(commonFor(EXPECTED_TARGET))) expectOne(name, value);
+  if (EXPECTED_TARGET === "production" && values("x-robots-tag").length)
+    out.push(`x-robots-tag must not be set on production: ${JSON.stringify(values("x-robots-tag"))}`);
   expectOne("content-security-policy", c.csp);
   expectOne("cache-control", c.cache);
   for (const [name, value] of Object.entries(c.extra ?? {})) expectOne(name, value);

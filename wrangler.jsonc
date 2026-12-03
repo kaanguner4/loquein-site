@@ -1,6 +1,6 @@
 {
   // One Worker per environment: static assets from dist/ plus /api/* in worker/index.ts (step0 b).
-  // Top level = local `wrangler dev` only. Deploys always pass --env preview or --env production.
+  // Top level = local `wrangler dev` only (no SITE_TARGET: fail closed to preview; playwright.config.ts passes --var). Deploys always pass --env preview or --env production.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "loquein-site-local",
   "main": "worker/index.ts",
@@ -10,7 +10,9 @@
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    // true: the Worker sees every request first, which the www -> apex redirect needs (path patterns cannot match a host).
+    // Everything that is not /api/* or www goes straight to env.ASSETS.fetch.
+    "run_worker_first": true,
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
@@ -23,13 +25,18 @@
       "name": "loquein-site-preview",
       "workers_dev": false,
       "preview_urls": false,
+      "vars": { "SITE_TARGET": "preview" },
       "routes": [{ "pattern": "preview.loquein.com", "custom_domain": true }]
     },
     "production": {
       "name": "loquein-site",
       "workers_dev": false,
       "preview_urls": false,
-      "routes": [{ "pattern": "loquein.com", "custom_domain": true }]
+      "vars": { "SITE_TARGET": "production" },
+      "routes": [
+        { "pattern": "loquein.com", "custom_domain": true },
+        { "pattern": "www.loquein.com", "custom_domain": true }
+      ]
     }
   }
 }

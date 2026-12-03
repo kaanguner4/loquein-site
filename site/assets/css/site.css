@@ -1,4 +1,4 @@
-/* Legal pages and the 404 page on the landing design (landing.css). The legal shells stay drafts until their texts land. */
+/* Legal pages and the 404 page on the landing design (landing.css). */
 .page .nav {
   background: rgba(255, 255, 255, 0.94);
   border-bottom-color: var(--line);
@@ -23,16 +23,37 @@
   color: var(--ink);
 }
 
-.draft {
-  display: inline-block;
-  margin: 0;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--sun-50);
-  color: #8a3a0a;
-  font: 600 12px / 1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.legal .updated {
+  margin: 0 0 32px;
+  color: var(--muted);
+  font: 500 13px / 1.4 var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.legal h2 {
+  margin: 36px 0 10px;
+  font: 700 22px / 1.2 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.legal p,
+.legal li {
+  margin: 0 0 12px;
+  max-width: 68ch;
+  color: var(--text);
+  font: 400 17px / 1.65 var(--body);
+}
+
+.legal ul {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.legal a {
+  color: var(--violet-d);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .not-found p {

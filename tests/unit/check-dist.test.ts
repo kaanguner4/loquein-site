@@ -19,11 +19,25 @@ ${alternates ?? `<link rel="alternate" hreflang="${lang}" href="${O}${self}">\n<
 <link rel="stylesheet" href="/a.css"></head>
 <body><header><a class="signin" href="${signIn}">Sign in</a></header><main id="main">${body}</main></body></html>`;
 
-function makeDist(files: Record<string, string>, { expires = "2027-11-21T23:59:59Z" } = {}) {
+const NOINDEX_META = '<meta name="robots" content="noindex, nofollow">';
+const ROBOTS = {
+  production: `User-agent: *\nAllow: /\n\nSitemap: ${O}/sitemap.xml\n`,
+  preview: "User-agent: *\nDisallow: /\n",
+};
+
+// The fixture is a production build unless its home page links the local app (then it is a preview build, which
+// carries noindex in every page, in _headers and in robots.txt). `indexing` overrides single parts for the rules.
+function makeDist(
+  files: Record<string, string>,
+  {
+    expires = "2027-11-21T23:59:59Z",
+    indexing = {},
+  }: { expires?: string; indexing?: { headers?: string; robots?: string; meta?: boolean } } = {},
+) {
   const dir = mkdtempSync(path.join(tmpdir(), "dist-"));
   const base: Record<string, string> = {
-    _headers: "/*\n",
-    "robots.txt": "User-agent: *\n",
+    _headers: "/*\n  X-Content-Type-Options: nosniff\n",
+    "robots.txt": ROBOTS.production,
     "sitemap.xml": "<urlset/>",
     "404.html": '<!DOCTYPE html><html lang="tr"><head><title>404</title></head><body></body></html>',
     "a.css": "",
@@ -31,15 +45,34 @@ function makeDist(files: Record<string, string>, { expires = "2027-11-21T23:59:5
     "index.html": page("tr", "/", "<h1>ok</h1>"),
     ...files,
   };
+  const preview = base["index.html"].includes(`href="${LOCAL_APP}"`);
+  if (preview) {
+    base._headers += "  X-Robots-Tag: noindex, nofollow\n";
+    base["robots.txt"] = ROBOTS.preview;
+  }
+  if (indexing.headers !== undefined) base._headers = indexing.headers;
+  if (indexing.robots !== undefined) base["robots.txt"] = indexing.robots;
+  const meta = indexing.meta ?? preview;
   for (const [rel, content] of Object.entries(base)) {
     mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    writeFileSync(path.join(dir, rel), content);
+    writeFileSync(
+      path.join(dir, rel),
+      meta && rel.endsWith(".html") ? content.replace("<head>", `<head>${NOINDEX_META}`) : content,
+    );
   }
   return dir;
 }
 
-const problems = (files: Record<string, string>, opts: { production?: boolean; expires?: string } = {}) =>
-  checkDist(makeDist(files, opts), { production: opts.production, now: NOW });
+const problems = (
+  files: Record<string, string>,
+  opts: {
+    production?: boolean;
+    expires?: string;
+    indexing?: { headers?: string; robots?: string; meta?: boolean };
+  } = {},
+) => checkDist(makeDist(files, opts), { production: opts.production, now: NOW });
+
+const LOCAL_HOME = page("tr", "/", "<h1>ok</h1>", undefined, LOCAL_APP);
 
 describe("check-dist", () => {
   it("passes a clean fixture", () => {
@@ -155,6 +188,49 @@ describe("check-dist", () => {
   it("fails when security.txt expires in less than 60 days or more than a year", () => {
     expect(problems({}, { expires: "2027-01-10T00:00:00Z" })[0]).toMatch(/less than 60 days away/);
     expect(problems({}, { expires: "2028-01-10T00:00:00Z" })[0]).toMatch(/more than a year away/);
+  });
+});
+
+describe("check-dist: indexing follows the build target", () => {
+  const HEADERS_NOINDEX = "/*\n  X-Robots-Tag: noindex, nofollow\n";
+
+  it("passes a clean production build and a clean preview build", () => {
+    expect(problems({})).toEqual([]);
+    expect(problems({ "index.html": LOCAL_HOME })).toEqual([]);
+  });
+
+  it("a production build must not carry noindex in a page, in _headers, or Disallow in robots.txt", () => {
+    expect(problems({}, { indexing: { meta: true } })).toContain("index.html: noindex meta tag in a production build");
+    expect(problems({}, { indexing: { headers: HEADERS_NOINDEX } })).toContain(
+      "_headers: X-Robots-Tag noindex in a production build",
+    );
+    const blocked = problems({}, { indexing: { robots: ROBOTS.preview } });
+    expect(blocked).toContain("robots.txt: Disallow: / in a production build");
+    expect(blocked).toContain("robots.txt: a production build must allow crawling (Allow: /)");
+  });
+
+  it("a production build names the sitemap in robots.txt", () => {
+    expect(problems({}, { indexing: { robots: "User-agent: *\nAllow: /\n" } })).toContain(
+      `robots.txt: Sitemap must be ${O}/sitemap.xml`,
+    );
+  });
+
+  it("a preview build needs noindex in every page, in _headers, and Disallow: / in robots.txt", () => {
+    expect(problems({ "index.html": LOCAL_HOME }, { indexing: { meta: false } })).toContain(
+      "index.html: preview build page without the noindex meta tag",
+    );
+    expect(problems({ "index.html": LOCAL_HOME }, { indexing: { headers: "/*\n" } })).toContain(
+      "_headers: preview build without X-Robots-Tag noindex",
+    );
+    const open = problems({ "index.html": LOCAL_HOME }, { indexing: { robots: ROBOTS.production } });
+    expect(open).toContain("robots.txt: preview build must disallow all (Disallow: /)");
+    expect(open).toContain("robots.txt: preview build must not allow crawling or name the sitemap");
+  });
+
+  it("check:prod refuses a preview build", () => {
+    expect(problems({ "index.html": LOCAL_HOME }, { production: true })).toContain(
+      "index.html: not a production build (sign-in link)",
+    );
   });
 });
 

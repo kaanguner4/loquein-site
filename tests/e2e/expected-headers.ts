@@ -8,8 +8,14 @@ export const COMMON: Record<string, string> = {
   "cross-origin-opener-policy": "same-origin",
   "cross-origin-resource-policy": "same-origin",
   "x-frame-options": "DENY",
-  "x-robots-tag": "noindex, nofollow",
 };
+
+// Indexing depends on the build target (APP_URL, scripts/build.mjs): the preview host sends X-Robots-Tag on every
+// response, production sends none.
+export type Target = "preview" | "production";
+export const NOINDEX = "noindex, nofollow";
+export const commonFor = (target: Target): Record<string, string> =>
+  target === "production" ? COMMON : { ...COMMON, "x-robots-tag": NOINDEX };
 
 const csp = (script: string, frame: string) =>
   [
