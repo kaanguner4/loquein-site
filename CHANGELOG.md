@@ -1,6 +1,7 @@
 # Changelog
 
 ## LP-go — 2026-12-03 (reduced, early go-live)
+- Live: production deploy run 47125838458 on main 9f6654d; apex 200 without cookies or noindex, www 301/308 to the apex.
 - Legal: real texts in EN/TR/DE (privacy notice, privacy policy, cookie policy) and the German Impressum (name and e-mail only), each dated 3 December 2026; the draft marker and the "Draft" shells are gone.
 - Contact: no demo form; the header, hero and price calls to action are `mailto:hello@loquein.com` in all languages. `POST /api/demo` still answers 503.
 - Indexing by build target: the production build has no noindex (meta, `_headers`, Worker) and a `robots.txt` that allows crawling and names the sitemap; preview keeps noindex and `Disallow: /`. check-dist enforces both.
