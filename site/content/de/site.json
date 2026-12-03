@@ -6,26 +6,26 @@
   "langNav": "Sprache",
   "mainNav": "Bereiche",
   "legalNav": "Rechtliches",
-  "draft": "Entwurf",
+  "updated": "Zuletzt aktualisiert: 3. Dezember 2026",
   "pages": {
     "home": {
       "title": "Loquein"
     },
     "privacy-notice": {
       "title": "Datenschutzhinweis",
-      "description": "Entwurf: Datenschutzhinweis."
+      "description": "Datenschutzhinweis für loquein.com: Verantwortlicher, Auftragsverarbeiter, Übermittlung ins Ausland, Speicherdauer und Ihre Rechte."
     },
     "privacy": {
       "title": "Datenschutzerklärung",
-      "description": "Entwurf: Datenschutzerklärung."
+      "description": "Datenschutzerklärung von loquein.com: keine Cookies, keine Analyse, Hosting und Kontakt per E-Mail."
     },
     "cookies": {
       "title": "Cookie-Richtlinie",
-      "description": "Entwurf: Cookie-Richtlinie."
+      "description": "loquein.com setzt keine Cookies und nutzt weder lokalen Speicher noch Analyse oder Anfragen an Dritte."
     },
     "impressum": {
       "title": "Impressum",
-      "description": "Entwurf: Impressum."
+      "description": "Impressum von loquein.com: Anbieter und Kontakt."
     }
   }
 }

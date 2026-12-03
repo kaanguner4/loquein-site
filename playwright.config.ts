@@ -5,6 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
 // only the header + privacy specs run; Access service-token headers are added per request in tests/e2e/fixtures.ts.
 const remote = Boolean(process.env.BASE_URL);
 const baseURL = process.env.BASE_URL ?? "https://127.0.0.1:8787";
+// The Worker's SITE_TARGET follows the build target, which follows APP_URL (production app = production, else preview).
+const siteTarget =
+  (process.env.APP_URL || "https://app.loquein.com") === "https://app.loquein.com" ? "production" : "preview";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -29,8 +32,7 @@ export default defineConfig({
   webServer: remote
     ? undefined
     : {
-        command:
-          "npx wrangler dev --ip 127.0.0.1 --port 8787 --local-protocol https --show-interactive-dev-session=false",
+        command: `npx wrangler dev --ip 127.0.0.1 --port 8787 --local-protocol https --show-interactive-dev-session=false --var SITE_TARGET:${siteTarget}`,
         url: `${baseURL}/robots.txt`,
         ignoreHTTPSErrors: true,
         reuseExistingServer: !process.env.CI,

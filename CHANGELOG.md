@@ -1,5 +1,12 @@
 # Changelog
 
+## LP-go — 2026-12-03 (reduced, early go-live)
+- Legal: real texts in EN/TR/DE (privacy notice, privacy policy, cookie policy) and the German Impressum (name and e-mail only), each dated 3 December 2026; the draft marker and the "Draft" shells are gone.
+- Contact: no demo form; the header, hero and price calls to action are `mailto:hello@loquein.com` in all languages. `POST /api/demo` still answers 503.
+- Indexing by build target: the production build has no noindex (meta, `_headers`, Worker) and a `robots.txt` that allows crawling and names the sitemap; preview keeps noindex and `Disallow: /`. check-dist enforces both.
+- www.loquein.com is a second custom domain of the production Worker and answers 301 to `https://loquein.com` (same path and query). `run_worker_first` is `true` for it.
+- Tests: legal, contact, indexing and www specs; worker, build and check-dist unit tests for both targets; deploy specs include indexing (and www on production).
+
 ## LP-1e — 2026-11-26
 - Paths: English is the first language. English at the root (`/`, `/privacy-notice/`, `/privacy/`, `/cookies/`), Turkish under
   `/tr/`, German stays under `/de/`; language switch order EN, TR, DE; hreflang x-default is `/`. No redirect by language.

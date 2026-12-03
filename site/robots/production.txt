@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://loquein.com/sitemap.xml

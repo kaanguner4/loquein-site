@@ -9,6 +9,12 @@ export const LANGS = ["en", "tr", "de"];
 // The only two targets of the header sign-in link: the production app, and Kaan's local app for the preview demo.
 export const APP_URLS = { production: "https://app.loquein.com", preview: "http://localhost:5173" };
 
+// The build target follows the one build setting, APP_URL: the production app means a production build (indexable),
+// the local app means a preview build (noindex everywhere, robots.txt disallows all). check-dist reads it back from
+// the built sign-in link, so build and check cannot disagree.
+export const TARGETS = { production: "production", preview: "preview" };
+export const targetForAppUrl = (url) => (url === APP_URLS.production ? TARGETS.production : TARGETS.preview);
+
 export function walk(dir, base = dir) {
   const out = [];
   for (const name of readdirSync(dir)) {

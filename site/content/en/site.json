@@ -6,22 +6,22 @@
   "langNav": "Language",
   "mainNav": "Sections",
   "legalNav": "Legal",
-  "draft": "Draft",
+  "updated": "Last updated 3 December 2026",
   "pages": {
     "home": {
       "title": "Loquein"
     },
     "privacy-notice": {
       "title": "Privacy Notice",
-      "description": "Draft: privacy notice."
+      "description": "Privacy notice for loquein.com: controller, processors, transfers abroad, retention and your rights."
     },
     "privacy": {
       "title": "Privacy Policy",
-      "description": "Draft: privacy policy."
+      "description": "Privacy policy of loquein.com: no cookies, no analytics, hosting and contact by e-mail."
     },
     "cookies": {
       "title": "Cookie Policy",
-      "description": "Draft: cookie policy."
+      "description": "loquein.com sets no cookies and uses no local storage, analytics or third-party requests."
     }
   }
 }

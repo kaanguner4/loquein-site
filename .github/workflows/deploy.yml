@@ -87,14 +87,14 @@ jobs:
           exit 1
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox webkit
-      - name: Header + privacy + sign-in specs against preview
+      - name: Header, privacy, sign-in and indexing specs against preview
         env:
           BASE_URL: https://preview.loquein.com
           ALLOWED_COOKIES: CF_Authorization
           APP_URL: http://localhost:5173
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: npx playwright test tests/e2e/headers.spec.ts tests/e2e/privacy.spec.ts tests/e2e/signin.spec.ts --reporter=list
+        run: npx playwright test tests/e2e/headers.spec.ts tests/e2e/privacy.spec.ts tests/e2e/signin.spec.ts tests/e2e/indexing.spec.ts --reporter=list
       - name: Upload preview inventory
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -138,7 +138,7 @@ jobs:
         env:
           APP_URL: https://app.loquein.com
         run: npm run build
-      - name: check-dist (production rules; fails while placeholder pages exist)
+      - name: check-dist (production rules; refuses placeholder markers, noindex and a preview build)
         run: npm run check:prod
       - name: Deploy --env production
         env:
@@ -147,8 +147,8 @@ jobs:
         run: npx wrangler deploy --env production
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox webkit
-      - name: Header + privacy + sign-in specs against production (no cookie allowed)
+      - name: Header, privacy, sign-in, indexing and www specs against production (no cookie allowed)
         env:
           BASE_URL: https://loquein.com
           APP_URL: https://app.loquein.com
-        run: npx playwright test tests/e2e/headers.spec.ts tests/e2e/privacy.spec.ts tests/e2e/signin.spec.ts --reporter=list
+        run: npx playwright test tests/e2e/headers.spec.ts tests/e2e/privacy.spec.ts tests/e2e/signin.spec.ts tests/e2e/indexing.spec.ts tests/e2e/www.spec.ts --reporter=list

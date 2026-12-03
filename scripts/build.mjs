@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { APP_URLS, LANGS, ORIGIN } from "./lib/dist.mjs";
+import { APP_URLS, LANGS, ORIGIN, TARGETS, targetForAppUrl } from "./lib/dist.mjs";
 import { SHOTS } from "./lib/shots.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
@@ -17,6 +17,22 @@ export function appUrl(env = process.env) {
     throw new Error(`APP_URL must be ${Object.values(APP_URLS).join(" or ")}, got "${value}"`);
   }
   return value;
+}
+
+// preview (noindex everywhere) or production (indexable), from the same setting.
+export const siteTarget = (env = process.env) => targetForAppUrl(appUrl(env));
+
+export const robotsMeta = (target) =>
+  target === TARGETS.production ? "" : '<meta name="robots" content="noindex, nofollow">\n';
+
+// site/static/_headers is the preview truth (noindex on every response); a production build drops that one header.
+export function headersFor(source, target) {
+  if (target !== TARGETS.preview && target !== TARGETS.production) throw new Error(`unknown build target "${target}"`);
+  if (target === TARGETS.preview) return source;
+  return source
+    .split("\n")
+    .filter((line) => !/^\s+X-Robots-Tag:/i.test(line))
+    .join("\n");
 }
 
 const SITE = path.join(ROOT, "site");
@@ -243,8 +259,19 @@ export async function build() {
   for (const name of ["layout", "home", "legal", "404"]) {
     templates[name] = await readFile(path.join(SITE, "templates", `${name}.html`), "utf8");
   }
+  const legalBodies = {};
+  for (const lang of LANGS) {
+    for (const page of pages.filter((p) => p.template === "legal" && p.paths[lang])) {
+      legalBodies[`${page.id}/${lang}`] = await readFile(
+        path.join(SITE, "content", lang, "legal", `${page.id}.html`),
+        "utf8",
+      );
+    }
+  }
   const home = pages.find((p) => p.id === "home");
   const signInUrl = appUrl();
+  const target = siteTarget();
+  const robots = robotsMeta(target);
   const { css, preloads, images, jsOn } = await buildAssets();
   const homeScripts = {};
   for (const lang of LANGS) homeScripts[lang] = await buildHomeScript(lang);
@@ -258,13 +285,16 @@ export async function build() {
       const title = isHome ? stripTags(copy["meta.title"]) : lookup(content, lang, `pages.${page.id}.title`);
       const main = isHome
         ? renderHome(templates.home, { copy, lang, picture: pictureFor(images, lang, copy) }, where)
-        : render(templates[page.template], { title, draft: lookup(content, lang, "draft") }, where);
+        : render(
+            templates[page.template],
+            { title, updated: lookup(content, lang, "updated"), body: legalBodies[where] },
+            where,
+          );
       const html = render(
         templates.layout,
         {
           lang,
-          // Legal shells stay drafts until their texts land: check:prod refuses a production build with this marker.
-          htmlAttrs: isHome ? "" : ' data-placeholder="legal-draft"',
+          robotsMeta: robots,
           title: isHome ? title : `${title} · Loquein`,
           description: isHome ? copy["meta.desc"] : lookup(content, lang, `pages.${page.id}.description`),
           canonical: `${ORIGIN}${page.paths[lang]}`,
@@ -305,9 +335,14 @@ export async function build() {
       count++;
     }
   }
-  await writeFile(path.join(DIST, "404.html"), render(templates["404"], { css }, "404"));
+  await writeFile(path.join(DIST, "404.html"), render(templates["404"], { css, robotsMeta: robots }, "404"));
   await writeFile(path.join(DIST, "sitemap.xml"), sitemap(pages));
   await cp(path.join(SITE, "static"), DIST, { recursive: true });
+  await writeFile(
+    path.join(DIST, "_headers"),
+    headersFor(await readFile(path.join(SITE, "static/_headers"), "utf8"), target),
+  );
+  await cp(path.join(SITE, "robots", `${target}.txt`), path.join(DIST, "robots.txt"));
   return count;
 }
 

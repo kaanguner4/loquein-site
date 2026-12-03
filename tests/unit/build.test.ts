@@ -1,6 +1,6 @@
 // The one build setting, APP_URL: the header sign-in target. Only the production app and the local app are valid.
 import { describe, expect, it } from "vitest";
-import { appUrl } from "../../scripts/build.mjs";
+import { appUrl, headersFor, robotsMeta, siteTarget } from "../../scripts/build.mjs";
 
 describe("APP_URL", () => {
   it("defaults to the production app", () => {
@@ -22,4 +22,24 @@ describe("APP_URL", () => {
       expect(() => appUrl({ APP_URL: bad })).toThrow(/APP_URL must be/);
     });
   }
+});
+
+describe("build target (indexing)", () => {
+  it("follows APP_URL: production app = production, local app = preview, default = production", () => {
+    expect(siteTarget({})).toBe("production");
+    expect(siteTarget({ APP_URL: "https://app.loquein.com" })).toBe("production");
+    expect(siteTarget({ APP_URL: "http://localhost:5173" })).toBe("preview");
+  });
+
+  it("the preview build keeps noindex (meta + X-Robots-Tag), the production build has neither", () => {
+    expect(robotsMeta("preview")).toContain("noindex");
+    expect(robotsMeta("production")).toBe("");
+    const source = "/*\n  X-Frame-Options: DENY\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: public\n";
+    expect(headersFor(source, "preview")).toBe(source);
+    expect(headersFor(source, "production")).toBe("/*\n  X-Frame-Options: DENY\n  Cache-Control: public\n");
+  });
+
+  it("refuses an unknown target", () => {
+    expect(() => headersFor("/*\n", "staging")).toThrow(/unknown build target/);
+  });
 });

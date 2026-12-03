@@ -2,7 +2,19 @@
 // Every problem is one line: "<file>: <rule>".
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { APP_URLS, fileFor, htmlFiles, LANGS, ORIGIN, read, tags, textOf, urlPathOf } from "./lib/dist.mjs";
+import {
+  APP_URLS,
+  fileFor,
+  htmlFiles,
+  LANGS,
+  ORIGIN,
+  read,
+  TARGETS,
+  tags,
+  targetForAppUrl,
+  textOf,
+  urlPathOf,
+} from "./lib/dist.mjs";
 
 const DAY = 86_400_000;
 const RESOURCE_ATTRS = {
@@ -23,7 +35,7 @@ const srcsetUrls = (value) =>
     .map((part) => part.trim().split(/\s+/)[0])
     .filter(Boolean);
 
-function checkHtml(dir, file, html, { production }) {
+function checkHtml(dir, file, html, { production, target }) {
   const problems = [];
   const add = (rule) => problems.push(`${file}: ${rule}`);
   const all = tags(html);
@@ -35,6 +47,11 @@ function checkHtml(dir, file, html, { production }) {
   if (placeholder) add(`placeholder text ${placeholder[0]}`);
   if (/test page/i.test(text)) add('"test page" text');
   if (production && /\sdata-placeholder[\s=>]/.test(html)) add("placeholder marker in a production build");
+  const noindexMeta = tags(html).some(
+    (t) => t.name === "meta" && t.attrs.name === "robots" && /noindex/i.test(t.attrs.content ?? ""),
+  );
+  if (target === TARGETS.production && noindexMeta) add("noindex meta tag in a production build");
+  if (target === TARGETS.preview && !noindexMeta) add("preview build page without the noindex meta tag");
 
   for (const tag of all) {
     for (const attr of Object.keys(tag.attrs)) {
@@ -146,15 +163,49 @@ function checkSecurityTxt(dir, now) {
   return problems;
 }
 
+// Indexing follows the build target: preview = noindex everywhere, robots.txt disallows all;
+// production = no noindex in _headers, robots.txt allows crawling and names the sitemap.
+function checkIndexing(dir, target) {
+  const problems = [];
+  const headers = existsSync(path.join(dir, "_headers")) ? read(path.join(dir, "_headers")) : "";
+  const robots = existsSync(path.join(dir, "robots.txt")) ? read(path.join(dir, "robots.txt")) : "";
+  const headerNoindex = /^\s+X-Robots-Tag:.*noindex/im.test(headers);
+  const disallowAll = /^Disallow:\s*\/\s*$/im.test(robots);
+  const allowsAll = /^Allow:\s*\/\s*$/im.test(robots);
+  const sitemap = robots.match(/^Sitemap:\s*(\S+)\s*$/im)?.[1];
+  if (target === TARGETS.production) {
+    if (headerNoindex) problems.push("_headers: X-Robots-Tag noindex in a production build");
+    if (disallowAll) problems.push("robots.txt: Disallow: / in a production build");
+    if (!allowsAll) problems.push("robots.txt: a production build must allow crawling (Allow: /)");
+    if (sitemap !== `${ORIGIN}/sitemap.xml`) problems.push(`robots.txt: Sitemap must be ${ORIGIN}/sitemap.xml`);
+  } else {
+    if (!headerNoindex) problems.push("_headers: preview build without X-Robots-Tag noindex");
+    if (!disallowAll) problems.push("robots.txt: preview build must disallow all (Disallow: /)");
+    if (allowsAll || sitemap) problems.push("robots.txt: preview build must not allow crawling or name the sitemap");
+  }
+  return problems;
+}
+
+// The target is read back from the built home page's sign-in link (the one build setting, APP_URL).
+function targetOfDist(dir) {
+  const file = path.join(dir, "index.html");
+  if (!existsSync(file)) return TARGETS.preview;
+  const link = tags(read(file)).find((t) => t.name === "a" && (t.attrs.class ?? "").split(/\s+/).includes("signin"));
+  return targetForAppUrl(link?.attrs.href);
+}
+
 export function checkDist(dir, { production = false, now = Date.now() } = {}) {
   if (!existsSync(dir)) return [`${dir}: missing (run npm run build)`];
   const problems = [];
+  const target = targetOfDist(dir);
+  if (production && target !== TARGETS.production) problems.push("index.html: not a production build (sign-in link)");
+  problems.push(...checkIndexing(dir, target));
   for (const required of ["_headers", "robots.txt", "404.html", "sitemap.xml"]) {
     if (!existsSync(path.join(dir, required))) problems.push(`${required}: missing`);
   }
   for (const file of htmlFiles(dir)) {
     const html = read(path.join(dir, file));
-    problems.push(...checkHtml(dir, file, html, { production }));
+    problems.push(...checkHtml(dir, file, html, { production, target }));
     if (file !== "404.html") {
       problems.push(...checkPageMeta(dir, file, html));
       problems.push(...checkSignIn(file, html, { production }));

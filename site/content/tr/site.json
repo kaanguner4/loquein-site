@@ -6,22 +6,22 @@
   "langNav": "Dil",
   "mainNav": "Bölümler",
   "legalNav": "Yasal metinler",
-  "draft": "Taslak",
+  "updated": "Son güncelleme: 3 Aralık 2026",
   "pages": {
     "home": {
       "title": "Loquein"
     },
     "privacy-notice": {
       "title": "KVKK Aydınlatma Metni",
-      "description": "Taslak: KVKK aydınlatma metni."
+      "description": "loquein.com KVKK aydınlatma metni: veri sorumlusu, veri işleyenler, yurt dışına aktarım, saklama süresi ve haklarınız."
     },
     "privacy": {
       "title": "Gizlilik Politikası",
-      "description": "Taslak: gizlilik politikası."
+      "description": "loquein.com gizlilik politikası: çerez yok, analiz yok, barındırma ve e-posta ile iletişim."
     },
     "cookies": {
       "title": "Çerez Politikası",
-      "description": "Taslak: çerez politikası."
+      "description": "loquein.com çerez bırakmaz; yerel depolama, analiz aracı veya üçüncü taraf isteği kullanmaz."
     }
   }
 }
