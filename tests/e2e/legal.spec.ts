@@ -9,7 +9,7 @@ const UPDATED = {
 };
 // The legal notice is dated per language: the TR and EN pages came on 4 Dec, the German Impressum keeps 3 Dec.
 const UPDATED_NOTICE = {
-  en: "Last updated: 4 December 2026",
+  en: "Last updated 4 December 2026",
   tr: "Son güncelleme: 4 Aralık 2026",
   de: UPDATED.de,
 };
