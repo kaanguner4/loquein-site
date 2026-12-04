@@ -20,6 +20,11 @@
       "footer": true,
       "paths": { "en": "/cookies/", "tr": "/tr/cerez-politikasi/", "de": "/de/cookies/" }
     },
-    { "id": "impressum", "template": "legal", "footer": true, "paths": { "de": "/de/impressum/" } }
+    {
+      "id": "impressum",
+      "template": "legal",
+      "footer": true,
+      "paths": { "en": "/legal-notice/", "tr": "/tr/kunye/", "de": "/de/impressum/" }
+    }
   ]
 }

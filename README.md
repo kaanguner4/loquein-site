@@ -6,8 +6,8 @@ a zero-dependency Node script and served by one Cloudflare Worker with static as
 every response carries a strict CSP and the security header set from `site/static/_headers` / `worker/headers.ts`.
 
 Status: **live on loquein.com** (LP-go, 3 Dec 2026, reduced). The home pages carry the approved landing design with real
-app screenshots; the legal pages (privacy notice, privacy policy, cookie policy in EN/TR/DE, plus the German Impressum)
-are short factual texts under `site/content/<lang>/legal/`, not yet checked by a lawyer. There is no demo form: the calls
+app screenshots; the legal pages (privacy notice, privacy policy, cookie policy and the legal notice
+Legal notice / Künye / Impressum, each in EN/TR/DE) are short factual texts under `site/content/<lang>/legal/`, not yet checked by a lawyer. There is no demo form: the calls
 to action are `mailto:hello@loquein.com` until LP-1b. Indexing depends on the build target (`APP_URL`): the production
 build is indexable, the preview build and host keep `noindex` and `Disallow: /`. `www.loquein.com` redirects to the apex
 in the Worker. `npm run check:prod` refuses a production build with a placeholder marker, a noindex or a preview target.

@@ -7,6 +7,12 @@ const UPDATED = {
   tr: "Son güncelleme: 3 Aralık 2026",
   de: "Zuletzt aktualisiert: 3. Dezember 2026",
 };
+// The legal notice is dated per language: the TR and EN pages came on 4 Dec, the German Impressum keeps 3 Dec.
+const UPDATED_NOTICE = {
+  en: "Last updated: 4 December 2026",
+  tr: "Son güncelleme: 4 Aralık 2026",
+  de: UPDATED.de,
+};
 const LANGS = ["en", "tr", "de"] as const;
 
 for (const route of LEGAL) {
@@ -18,7 +24,8 @@ for (const route of LEGAL) {
       if (await page.locator("[data-placeholder]").count()) problems.push("data-placeholder marker present");
       if ((await page.locator("main h2").count()) < 1) problems.push("no section headings");
       const updated = (await page.locator("main .updated").allTextContents()).join("|");
-      if (updated !== UPDATED[lang]) problems.push(`updated line "${updated}" != "${UPDATED[lang]}"`);
+      const expectedUpdated = (route.id === "impressum" ? UPDATED_NOTICE : UPDATED)[lang];
+      if (updated !== expectedUpdated) problems.push(`updated line "${updated}" != "${expectedUpdated}"`);
       const mails = await page
         .locator('main a[href^="mailto:"]')
         .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
@@ -79,6 +86,35 @@ test("legal: the Impressum has the name and the e-mail address only", async ({ p
   expect(text, "no postal address, phone or registration yet").not.toMatch(
     /\d{5}|straße|str\.|telefon|tel\.|umsatzsteuer|handelsregister/i,
   );
+});
+
+test("legal: the TR and EN legal notices have the provider and the e-mail address only", async ({ page }) => {
+  const notices = {
+    "/tr/kunye/": { h1: "Künye", headings: ["Hizmet sağlayıcı", "İletişim"], mail: "E-posta: hello@loquein.com" },
+    "/legal-notice/": { h1: "Legal notice", headings: ["Provider", "Contact"], mail: "Email: hello@loquein.com" },
+  };
+  for (const [path, want] of Object.entries(notices)) {
+    await page.goto(path, { waitUntil: "load" });
+    await expect(page.locator("main h1"), path).toHaveText(want.h1);
+    expect(await page.locator("main h2").allTextContents(), path).toEqual(want.headings);
+    const text = (await page.locator("main > :not(.updated)").allTextContents()).join(" ").replace(/\s+/g, " ");
+    expect(text, path).toContain("Kaan Güner");
+    expect(text, path).toContain(want.mail);
+    expect(text, `${path}: no postal address, phone or registration`).not.toMatch(/\d{5}|phone|telefon/i);
+  }
+});
+
+test("legal: the footer links the legal notice in its own language", async ({ page }) => {
+  for (const [from, label, href] of [
+    ["/", "Legal notice", "/legal-notice/"],
+    ["/tr/", "Künye", "/tr/kunye/"],
+    ["/de/", "Impressum", "/de/impressum/"],
+  ]) {
+    await page.goto(from, { waitUntil: "load" });
+    const link = page.locator("footer a", { hasText: label });
+    await expect(link, from).toHaveAttribute("href", href);
+    await expect(link, `${from}: same-language link has no hreflang`).not.toHaveAttribute("hreflang", /.+/);
+  }
 });
 
 test("legal: the cookie pages say there are no cookies", async ({ page }) => {

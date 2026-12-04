@@ -96,6 +96,12 @@ function lookup(content, lang, dotted) {
   return value;
 }
 
+// A legal page may carry its own date (pages.<id>.updated); otherwise the language's shared date applies.
+function pageUpdated(content, lang, id) {
+  const own = content[lang].pages?.[id]?.updated;
+  return typeof own === "string" && own.trim() !== "" ? own : lookup(content, lang, "updated");
+}
+
 async function emitHashed(srcBuf, relDir, baseName, ext) {
   const name = `${baseName}.${hash(srcBuf)}${ext}`;
   await mkdir(path.join(DIST, relDir), { recursive: true });
@@ -287,7 +293,7 @@ export async function build() {
         ? renderHome(templates.home, { copy, lang, picture: pictureFor(images, lang, copy) }, where)
         : render(
             templates[page.template],
-            { title, updated: lookup(content, lang, "updated"), body: legalBodies[where] },
+            { title, updated: pageUpdated(content, lang, page.id), body: legalBodies[where] },
             where,
           );
       const html = render(
