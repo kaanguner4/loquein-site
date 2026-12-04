@@ -2,8 +2,8 @@
 
 ## LP-DEP — 2026-12-04
 - Dev dependencies (supersede Dependabot #6-#10): vitest 5.1.2, @types/node 26.6.11, @biomejs/biome 2.6.9, @axe-core/playwright 4.14.1, html-validate 11.22.1 (devDependencies only; the lockfile also moves vitest's own sub-dependencies).
-- Hero slogans: Turkish "Kesintisiz hız, tam güvenlik, doğru veri." (no emphasised phrase), German "Der gute Lock-in." (lock-in emphasised like the English line); the page titles follow. English and the footer taglines are unchanged.
-- Legal notice in three languages: `/tr/kunye/` (Künye) and `/legal-notice/` (Legal notice) join `/de/impressum/` as one hreflang triple, built from the same template; the footer links each language's own page. Name and e-mail only, no postal address. The new pages are dated 4 December 2026 (optional `pages.<id>.updated` key); the German Impressum keeps 3 December 2026.
+- Hero slogans: Turkish "Kesintisiz hız, tam güvenlik, doğru veri." (two lines, "doğru veri." emphasised; fix in the follow-up PR), German "Der gute Lock-in." (lock-in emphasised like the English line); the page titles follow. English and the footer taglines are unchanged.
+- Legal notice in three languages: `/tr/kunye/` (Künye) and `/legal-notice/` (Legal notice) join `/de/impressum/` as one hreflang triple, built from the same template; the footer links each language's own page. Name and e-mail only, no postal address. The new pages are dated 4 December 2026 (EN without a colon, like the other EN legal pages) (optional `pages.<id>.updated` key); the German Impressum keeps 3 December 2026.
 - Tests: legal, headers and the footer link specs cover the two new pages.
 
 ## LP-go — 2026-12-03 (reduced, early go-live)
