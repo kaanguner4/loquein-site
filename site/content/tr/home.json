@@ -117,7 +117,7 @@
   "gal.thBranch": "Şube",
   "gal.thTime": "Saat",
   "hero.cta2": "Nasıl çalışıyor?",
-  "hero.h1": "<span class=\"l1\">Kesintisiz hız, tam güvenlik,</span><span class=\"l2\"><span class=\"lockword\">doğru veri.</span></span>",
+  "hero.h1": "<span class=\"l1\">Kesintisiz hız,<br>tam güvenlik,</span><span class=\"l2\"><span class=\"lockword\">doğru veri.</span></span>",
   "hero.kicker": "Veritabanınız için yapay zekâ · kendi sunucunuzda",
   "hero.lead": "Veritabanınız <strong>kendi sunucunuzda</strong> kilitli kalır. Ekibiniz ona istediğini, günlük dille sorar. SQL bilmek gerekmez, rapor beklemek de.",
   "hero.m3": "Kendi sunucunuzda",
