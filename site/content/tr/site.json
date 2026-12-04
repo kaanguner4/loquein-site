@@ -22,6 +22,11 @@
     "cookies": {
       "title": "Çerez Politikası",
       "description": "loquein.com çerez bırakmaz; yerel depolama, analiz aracı veya üçüncü taraf isteği kullanmaz."
+    },
+    "impressum": {
+      "title": "Künye",
+      "description": "loquein.com künyesi: hizmet sağlayıcı ve iletişim.",
+      "updated": "Son güncelleme: 4 Aralık 2026"
     }
   }
 }

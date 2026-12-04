@@ -2,6 +2,9 @@
 
 Newest first. Package LP plans live outside this repo (brief + Step 0); this file keeps the decisions the code relies on.
 
+## 2026-12-04 — LP-DEP (hero slogans, legal notice)
+- Decided by Kaan 4 Dec: Turkish hero "Kesintisiz hız, tam güvenlik, doğru veri.", German hero "Der gute Lock-in." (English unchanged; footer taglines unchanged because the English footer tagline differs from the English hero); the legal notice exists in three languages (`/tr/kunye/`, `/legal-notice/`, `/de/impressum/`) with the paths of the 26 Nov layout (EN at `/`, TR under `/tr/`).
+
 ## 2026-12-03 — LP-go (reduced, early go-live)
 - Live 3 Dec 2026: production deploy run 47125838458 (main 9f6654d) green; loquein.com and www.loquein.com are custom domains of the production Worker; apex pages answer 200 without Set-Cookie or noindex, www answers 301 (GET) and 308 (POST) to the apex. HSTS is not sent yet (zone setting, LP-2).
 - Decided by Kaan 3 Dec 16:45: the site goes live on loquein.com before LP-1b, LP-2, new screenshots and the lawyer check. Open after go-live: LP-1b form, LP-2 review and zone hardening, screenshots, lawyer review of the legal texts.

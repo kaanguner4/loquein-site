@@ -64,6 +64,22 @@ const CASES: Case[] = [
     contentType: /^text\/html/,
   },
   {
+    name: "legal TR Künye",
+    path: "/tr/kunye/",
+    status: 200,
+    csp: CSP.page,
+    cache: CACHE.revalidate,
+    contentType: /^text\/html/,
+  },
+  {
+    name: "legal EN Legal notice",
+    path: "/legal-notice/",
+    status: 200,
+    csp: CSP.page,
+    cache: CACHE.revalidate,
+    contentType: /^text\/html/,
+  },
+  {
     name: "legal DE Impressum",
     path: "/de/impressum/",
     status: 200,

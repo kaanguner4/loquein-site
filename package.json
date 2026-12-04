@@ -22,13 +22,13 @@
     "verify": "npm run lint && npm run typecheck && npm run build && npm run check:dist && npm run check:links && npm run check:html && npm run check:deploy && npm run test:unit && npm run test:e2e"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@biomejs/biome": "2.6.8",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.9",
     "@playwright/test": "1.65.1",
-    "@types/node": "26.6.6",
-    "html-validate": "11.21.1",
+    "@types/node": "26.6.11",
+    "html-validate": "11.22.1",
     "typescript": "7.0.2",
-    "vitest": "5.1.1",
+    "vitest": "5.1.2",
     "wrangler": "4.166.0"
   }
 }

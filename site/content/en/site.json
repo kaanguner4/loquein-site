@@ -22,6 +22,11 @@
     "cookies": {
       "title": "Cookie Policy",
       "description": "loquein.com sets no cookies and uses no local storage, analytics or third-party requests."
+    },
+    "impressum": {
+      "title": "Legal notice",
+      "description": "Legal notice of loquein.com: provider and contact.",
+      "updated": "Last updated: 4 December 2026"
     }
   }
 }
