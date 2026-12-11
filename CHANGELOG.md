@@ -1,5 +1,8 @@
 # Changelog
 
+## SHOTS-C — 2026-12-12
+- The nine "Inside the app" screens (27 shots, 108 files) re-shot from the canned Northline server of Loquein (`frontend/scripts/shots-landing.sh`, Loquein #510): Appliance and Central 0.5.1, contract 0.31.0 (were 0.4.3 / 0.24.0), capture day 12 Dec 2026 with the clock at 11:20 (were 25 Nov, 23:12). Versions and dates only; no real database or model behind them (the live capture, SHOTS-CAP, is a later row). Contact sheet: `~/Desktop/docs/work/LP/shots/c-1212/`.
+
 ## LP-DEP — 2026-12-04
 - Dev dependencies (supersede Dependabot #6-#10): vitest 5.1.2, @types/node 26.6.11, @biomejs/biome 2.6.9, @axe-core/playwright 4.14.1, html-validate 11.22.1 (devDependencies only; the lockfile also moves vitest's own sub-dependencies).
 - Hero slogans: Turkish "Kesintisiz hız, tam güvenlik, doğru veri." (two lines, "doğru veri." emphasised; fix in the follow-up PR), German "Der gute Lock-in." (lock-in emphasised like the English line); the page titles follow. English and the footer taglines are unchanged.
